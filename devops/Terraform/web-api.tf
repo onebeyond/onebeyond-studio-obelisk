@@ -44,7 +44,7 @@ resource "azurerm_linux_web_app" "web_api" {
     health_check_path     = "/"
     health_check_eviction_time_in_min = 10
     cors {
-      allowed_origins = var.allow_dev ? concat([var.spa_url], var.dev_urls) : [var.spa_url]
+      allowed_origins = local.cors_allowed_origins
     }
     application_stack {
       dotnet_version = "11.0"
