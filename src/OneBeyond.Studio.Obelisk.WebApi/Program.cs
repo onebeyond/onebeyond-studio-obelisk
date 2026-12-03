@@ -134,6 +134,8 @@ var apiVersioningBuilder = builder.Services.AddApiVersioning(options =>
     options.ReportApiVersions = true;
 });
 
+apiVersioningBuilder.AddMvc();
+
 apiVersioningBuilder.AddApiExplorer(options =>
 {
     options.GroupNameFormat = "'v'VVV";

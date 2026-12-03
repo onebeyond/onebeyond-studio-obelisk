@@ -112,7 +112,7 @@ internal sealed class FromMixedSourceOperationTransformer : IOpenApiOperationTra
         operation.RequestBody = new OpenApiRequestBody
         {
             Required = true,
-            Content = new Dictionary<string, OpenApiMediaType>
+            Content = new Dictionary<string, IOpenApiMediaType>
             {
                 ["application/json"] = new OpenApiMediaType { Schema = bodySchema },
             },

@@ -12,7 +12,7 @@ Obelisk is a WebAPI template built in ASP.Net and used in hundreds of succesful 
 
 ### Supported .NET version:
 
-10.0
+11.0
 
 ### Setup
 

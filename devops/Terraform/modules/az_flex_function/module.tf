@@ -29,7 +29,7 @@ resource "azurerm_storage_container" "store" {
 
 resource "azurerm_function_app_flex_consumption" "function" {
   runtime_name = "dotnet-isolated"
-  runtime_version = "10.0"
+  runtime_version = "11.0"
   storage_access_key = azurerm_storage_account.store.primary_access_key
   storage_container_type = "blobContainer"
   storage_container_endpoint = "${azurerm_storage_account.store.primary_blob_endpoint}${azurerm_storage_container.store.name}"

@@ -47,7 +47,7 @@ resource "azurerm_linux_web_app" "web_api" {
       allowed_origins = var.allow_dev ? concat([var.spa_url], var.dev_urls) : [var.spa_url]
     }
     application_stack {
-      dotnet_version = "10.0"
+      dotnet_version = "11.0"
     }
   }
   logs {
