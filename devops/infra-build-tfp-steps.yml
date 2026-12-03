@@ -23,9 +23,11 @@ steps:
     inputs:
       terraformVersion: latest
 
-  - task: TerraformTaskV4@4
+  - task: TerraformTask@5
     displayName: 'Initialize TF'
     inputs:
+      provider: 'azurerm'
+      command: 'init'
       workingDirectory: '${{parameters.tfWorkingDirectory}}'
       backendServiceArm: '${{parameters.azServiceConnection}}'
       backendAzureRmResourceGroupName: '${{parameters.tfBackendResourceGroupName}}'
@@ -44,10 +46,11 @@ steps:
     displayName: 'Select TF Workspace'
     workingDirectory: '${{parameters.tfWorkingDirectory}}'
 
-  - task: TerraformTaskV4@4
+  - task: TerraformTask@5
     name: Terraform_Plan
     displayName: 'Build TF Plan'
     inputs:
+      provider: 'azurerm'
       workingDirectory: '${{parameters.tfWorkingDirectory}}'
       environmentServiceNameAzureRM: '${{parameters.azServiceConnection}}'
       command: plan

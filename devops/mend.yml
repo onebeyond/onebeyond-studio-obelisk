@@ -35,7 +35,6 @@ jobs:
         displayName: "Restore Projects NuGets"
         inputs:
           command: restore
-          nugetConfigPath: ./nuget.config
           projects: |
             $(projects.webApp)
             $(projects.workers)

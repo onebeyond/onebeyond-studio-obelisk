@@ -55,12 +55,12 @@ jobs:
           tfPlanHasChanges: $[dependencies.Build_TF_Plan.outputs['Terraform_Plan.changesPresent']]
         pool: server
         steps:
-          - task: ManualValidation@0
+          - task: ManualValidation@1
             displayName: 'Confirm TF Plan for "$(System.StageDisplayName)"'
             condition: and(succeeded(), eq(variables.tfPlanHasChanges, true))
             inputs:
               instructions: 'Please check and confirm TF plan for "$(System.StageDisplayName)"'
-              #notifyUsers: might be useful to configure
+              notifyUsers: "" # Required input; add users/groups here to be notified
 
   - deployment:
     displayName: "Deploy to Stage"
@@ -101,9 +101,10 @@ jobs:
               inputs:
                 terraformVersion: latest
 
-            - task: TerraformTaskV4@4
+            - task: TerraformTask@5
               displayName: "Apply TF Plan"
               inputs:
+                provider: "azurerm"
                 workingDirectory: "$(tf.workingDirectory)"
                 environmentServiceNameAzureRM: "${{parameters.devOpsServiceConnection}}"
                 command: apply

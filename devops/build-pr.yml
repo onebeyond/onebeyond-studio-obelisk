@@ -4,7 +4,10 @@ pool:
   vmImage: 'ubuntu-latest'
 
 variables:
-  run.sonar: true
+  # Sonar is disabled for now. To re-enable it, set this to true (and in build-ci.yml / build-pr.yml)
+  # once the SonarCloud service connection has been renewed.
+  # The Sonar steps in build-jobs.yml are left out at compile time while this is false.
+  run.sonar: false
   run.tests: true
   build.compileMigrationDesignerFiles: false        # Skip compilation of EF designer files
   sonarCloud.endpoint: 'ObeliskBackendSonarCloud' # Service connection as it stands in Azure DevOps
