@@ -4,6 +4,8 @@ resource "azurerm_key_vault" "stage" {
   location            = azurerm_resource_group.stage.location
   tenant_id           = data.azurerm_client_config.current.tenant_id
   sku_name            = "standard"
+  # Required since azurerm 5.0; the vault is secured with access policies, not RBAC.
+  rbac_authorization_enabled = false
   tags                = local.default_tags
 }
 

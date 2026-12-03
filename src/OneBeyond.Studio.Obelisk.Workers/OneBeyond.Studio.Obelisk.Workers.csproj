@@ -1,7 +1,5 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Azure.Functions.Sdk">
   <PropertyGroup>
-    <AzureFunctionsVersion>v4</AzureFunctionsVersion>
-    <OutputType>Exe</OutputType>
     <UserSecretsId>3a5d5cd1-bf85-4760-85e1-9f6e0bcfadbf</UserSecretsId>
     <ImplicitUsings>enabled</ImplicitUsings>
   </PropertyGroup>
@@ -11,7 +9,6 @@
     <PackageReference Include="Microsoft.Azure.Functions.Worker" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Storage.Queues" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Timer" />
-    <PackageReference Include="Microsoft.Azure.Functions.Worker.Sdk" />
     <PackageReference Include="OneBeyond.Studio.EmailProviders.Folder" />
     <PackageReference Include="OneBeyond.Studio.EmailProviders.SendGrid" />
     <PackageReference Include="OneBeyond.Studio.Infrastructure.Azure" />

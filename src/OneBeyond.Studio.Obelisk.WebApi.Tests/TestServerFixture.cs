@@ -48,7 +48,7 @@ public sealed class TestServerFixture : IAsyncLifetime
         builder.Services.AddControllers()
             .AddApplicationPart(typeof(UsersController).Assembly);
 
-        builder.Services.AddApiVersioning();
+        builder.Services.AddApiVersioning().AddMvc();
         builder.AddDefaultHealthChecks();
 
         var app = builder.Build();

@@ -155,7 +155,7 @@ jobs:
                 appName: "$(Terraform_Output.workers_app_name)"
                 resoureGroupName: "$(Terraform_Output.rg_name)"
                 package: $(Pipeline.Workspace)/${{parameters.buildArtifactPipelineId}}/Workers/Workers.zip
-                runtimeStack: "DOTNET-ISOLATED|10.0"
+                runtimeStack: "DOTNET-ISOLATED|11.0"
                 appSettings: |
                   -AZURE_FUNCTIONS_ENVIRONMENT "${{parameters.runtimeEnvironment}}"
 

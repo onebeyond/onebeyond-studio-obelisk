@@ -19,7 +19,7 @@ var workers = builder
     .WithHostStorage(storage);
 
 var api = builder
-    .AddProject<Projects.OneBeyond_Studio_Obelisk_WebApi>("api")
+    .AddDotnetProject("api", "../OneBeyond.Studio.Obelisk.WebApi/OneBeyond.Studio.Obelisk.WebApi.csproj")
     .WithHttpHealthCheck("/health/live")
     .WaitFor(storage);
 

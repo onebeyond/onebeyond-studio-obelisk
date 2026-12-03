@@ -5,7 +5,7 @@ using OneBeyond.Studio.DataAccess.EFCore.DbContexts;
 using OneBeyond.Studio.DataAccess.EFCore.DomainEvents;
 using OneBeyond.Studio.Domain.SharedKernel.Entities;
 using OneBeyond.Studio.Obelisk.Authentication.Application.Entities;
-using SmartEnum.EFCore;
+using Ardalis.SmartEnum.EFCore;
 
 namespace OneBeyond.Studio.Obelisk.Infrastructure.Data;
 

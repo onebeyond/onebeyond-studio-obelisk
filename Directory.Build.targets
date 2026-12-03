@@ -1,0 +1,24 @@
+<Project>
+
+  <!--
+    Workaround for an MSBuild multithreaded-mode (-mt) bug in SDK 11.0.100.
+    Aspire 17 builds AddDotnetProject resources with `dotnet build -mt`. In that mode, relative
+    ProjectReference paths are sometimes resolved against another project's directory rather than
+    the referencing project's. The nested Authentication projects then fail with MSB3202
+    ("The project file ..\OneBeyond.Studio.Obelisk.Authentication\... was not found").
+    Making every ProjectReference absolute (metadata is kept) avoids it. Normal builds are unaffected.
+    Remove this once `dotnet build -mt` of the WebApi project succeeds without it.
+  -->
+  <Target Name="MakeProjectReferencesAbsolute"
+          AfterTargets="ResolvePackageDependenciesForBuild">
+    <!-- ResolvePackageDependenciesForBuild runs just before AssignProjectConfiguration and adds the
+         transitive ProjectReferences, so at this point the list is complete. -->
+    <ItemGroup>
+      <_AbsoluteProjectReference Include="@(ProjectReference->'%(FullPath)')" />
+      <ProjectReference Remove="@(ProjectReference)" />
+      <ProjectReference Include="@(_AbsoluteProjectReference)" />
+      <_AbsoluteProjectReference Remove="@(_AbsoluteProjectReference)" />
+    </ItemGroup>
+  </Target>
+
+</Project>
