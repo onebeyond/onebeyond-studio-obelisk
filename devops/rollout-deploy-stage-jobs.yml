@@ -112,21 +112,28 @@ jobs:
                   -input=false
                   terraform.tfplan
 
-            - bash: |
-                set -euo pipefail
-                terraform output -json | jq -r '
-                  . as $in
-                  | keys[]
-                  | ($in[.].value | tostring | gsub("\\\\"; "\\") | gsub("\n"; "\n")) as $value                                      # gsub replacements are confusing
-                  | ($in[.].sensitive | tostring) as $sensitive
-                  | [
-                    "- " + . + ": " + if $sensitive == "true" then "(sensitive)" else $value end,                                    # Output name to console
-                    "##vso[task.setvariable variable=" + . + ";isreadonly=true;isoutput=true;issecret=" + $sensitive + "]" + $value  # Also set as ADO job variable
-                    ]
-                  | .[]'
+            # AzureCLI@2 signs `az` in with the service connection; `terraform output` reads the state through
+            # the Entra ID-authenticated backend, which uses the Azure CLI credentials outside the Terraform task.
+            - task: AzureCLI@2
               name: Terraform_Output
               displayName: "Publish TF Outputs"
-              workingDirectory: "$(tf.workingDirectory)"
+              inputs:
+                azureSubscription: ${{parameters.devOpsServiceConnection}}
+                scriptType: "bash"
+                scriptLocation: "inlineScript"
+                workingDirectory: "$(tf.workingDirectory)"
+                inlineScript: |
+                  set -euo pipefail
+                  terraform output -json | jq -r '
+                    . as $in
+                    | keys[]
+                    | ($in[.].value | tostring | gsub("\\\\"; "\\") | gsub("\n"; "\n")) as $value                                      # gsub replacements are confusing
+                    | ($in[.].sensitive | tostring) as $sensitive
+                    | [
+                      "- " + . + ": " + if $sensitive == "true" then "(sensitive)" else $value end,                                    # Output name to console
+                      "##vso[task.setvariable variable=" + . + ";isreadonly=true;isoutput=true;issecret=" + $sensitive + "]" + $value  # Also set as ADO job variable
+                      ]
+                    | .[]'
 
             - bash: |
                 chmod a+x ./efbundle

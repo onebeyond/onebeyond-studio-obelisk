@@ -35,16 +35,23 @@ steps:
       backendAzureRmContainerName: 'obelisk-backend'
       backendAzureRmKey: 'obelisk-backend.tfstate'
 
-  - bash: |
-      if [ $(terraform workspace list | grep -c "${{parameters.stageCode}}") -eq 0 ] ; then
-        echo "Creating new workspace ${{parameters.stageCode}}"
-        terraform workspace new "${{parameters.stageCode}}" -no-color
-      else
-        echo "Switching to existing workspace ${{parameters.stageCode}}"
-        terraform workspace select "${{parameters.stageCode}}" -no-color
-      fi
+  # Runs in AzureCLI@2 so that `az` is signed in with the service connection: the backend uses Entra ID
+  # (use_azuread_auth) and Terraform falls back to the Azure CLI for credentials outside the Terraform task.
+  - task: AzureCLI@2
     displayName: 'Select TF Workspace'
-    workingDirectory: '${{parameters.tfWorkingDirectory}}'
+    inputs:
+      azureSubscription: '${{parameters.azServiceConnection}}'
+      scriptType: 'bash'
+      scriptLocation: 'inlineScript'
+      workingDirectory: '${{parameters.tfWorkingDirectory}}'
+      inlineScript: |
+        if [ $(terraform workspace list | grep -c "${{parameters.stageCode}}") -eq 0 ] ; then
+          echo "Creating new workspace ${{parameters.stageCode}}"
+          terraform workspace new "${{parameters.stageCode}}" -no-color
+        else
+          echo "Switching to existing workspace ${{parameters.stageCode}}"
+          terraform workspace select "${{parameters.stageCode}}" -no-color
+        fi
 
   - task: TerraformTask@5
     name: Terraform_Plan
