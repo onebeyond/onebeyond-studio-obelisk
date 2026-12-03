@@ -10,6 +10,13 @@ locals {
     web_api_admin_password          = "WebApiAdminPassword"
     jwt_secret                      = "JwtSecret"
   }
+  # CORS needs full origins (scheme://host[:port]). Anything else, such as the "UNKNOWN" spa_url
+  # placeholder, is dropped: Azure SignalR rejects it with "BadArgument: Invalid arguments", and in
+  # App Service CORS it can never match a browser's Origin header anyway.
+  cors_allowed_origins = [
+    for origin in (var.allow_dev ? concat([var.spa_url], coalesce(var.dev_urls, [])) : [var.spa_url]) :
+    trimsuffix(origin, "/") if can(regex("^https?://[^/]+/?$", origin))
+  ]
   default_tags = {
     stage      = local.stage_code
     managed-by = "terraform"

@@ -8,7 +8,7 @@ resource "azurerm_signalr_service" "signalr" {
         capacity = 1
     }
     cors {
-      allowed_origins = var.allow_dev ? concat([var.spa_url], var.dev_urls) : [var.spa_url]
+      allowed_origins = local.cors_allowed_origins
     }
     tags = local.default_tags
 }
