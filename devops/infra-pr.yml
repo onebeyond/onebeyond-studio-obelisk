@@ -11,6 +11,6 @@ steps:
     parameters:
       stageCode: 'qa'
       azServiceConnection: '$(serviceConnection)'
-      tfWorkingDirectory: '$(Build.SourcesDirectory)/Obelisk.DevOps/Terraform'
+      tfWorkingDirectory: '$(Build.SourcesDirectory)/devops/Terraform'
       tfBackendResourceGroupName: 'obelisk-infra-rg'
       tfBackendStorageAccountName: 'obeliskinfrastorage'

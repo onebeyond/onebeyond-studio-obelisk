@@ -27,18 +27,20 @@ jobs:
       sonarCloud.projectKey: "onebeyond-studio-obelisk" # Comes from project setup in SonarCloud
       sonarCloud.projectName: "onebeyond-studio-obelisk" # Comes from project setup in SonarCloud
     steps:
-      - task: SonarCloudPrepare@2
-        displayName: "Prepare SonarCloud Analysis"
-        condition: and(succeeded(), eq(variables['run.sonar'], 'true'))
-        inputs:
-          sonarCloud: $(sonarCloud.endpoint)
-          organization: "dcslsoftwareltd"
-          scannerMode: "MSBuild"
-          projectKey: $(sonarCloud.projectKey)
-          projectName: $(sonarCloud.projectName)
-          extraProperties: |
-            sonar.cs.opencover.reportsPaths=$(Agent.TempDirectory)/**/coverage.opencover.xml
-            sonar.cs.vstest.reportsPaths=$(Agent.TempDirectory)/**/*.trx
+      # Sonar steps are only included when run.sonar is true (compile-time check, so the
+      # SonarCloud tasks are not even downloaded while Sonar is disabled).
+      - ${{ if eq(variables['run.sonar'], 'true') }}:
+          - task: SonarCloudPrepare@2
+            displayName: "Prepare SonarCloud Analysis"
+            inputs:
+              sonarCloud: $(sonarCloud.endpoint)
+              organization: "dcslsoftwareltd"
+              scannerMode: "MSBuild"
+              projectKey: $(sonarCloud.projectKey)
+              projectName: $(sonarCloud.projectName)
+              extraProperties: |
+                sonar.cs.opencover.reportsPaths=$(Agent.TempDirectory)/**/coverage.opencover.xml
+                sonar.cs.vstest.reportsPaths=$(Agent.TempDirectory)/**/*.trx
 
       - task: UseDotNet@2
         inputs:
@@ -48,7 +50,6 @@ jobs:
         displayName: "Restore Projects NuGets"
         inputs:
           command: restore
-          nugetConfigPath: ./nuget.config
           projects: |
             $(projects.webApp)
             $(projects.workers)
@@ -77,17 +78,17 @@ jobs:
             --settings $(Build.SourcesDirectory)/src/CodeCoverage.runsettings
             --collect "XPlat Code Coverage"
 
-      - task: PublishCodeCoverageResults@1
+      - task: PublishCodeCoverageResults@2
         displayName: "Publish Code Coverage Results"
+        condition: and(succeeded(), eq(variables['run.tests'], 'true'))
         inputs:
-          codeCoverageTool: "Cobertura"
           summaryFileLocation: $(Agent.TempDirectory)/**/coverage.cobertura.xml
 
-      - task: SonarCloudAnalyze@2
-        displayName: "Analyze SonarCloud"
-        condition: and(succeeded(), eq(variables['run.sonar'], 'true'))
-        inputs:
-          jdkversion: 'JAVA_HOME_17_X64'
+      - ${{ if eq(variables['run.sonar'], 'true') }}:
+          - task: SonarCloudAnalyze@2
+            displayName: "Analyze SonarCloud"
+            inputs:
+              jdkversion: 'JAVA_HOME_17_X64'
 
       - ${{ if eq(parameters.publishArtifacts, true) }}:
           - task: DotNetCoreCLI@2
@@ -134,6 +135,8 @@ jobs:
 
   - job: Build_Publish_EF_Bundle
     displayName: "Build & Publish EF Bundle"
+    variables:
+      buildConfiguration: "Release"
     steps:
       - task: UseDotNet@2
         inputs:
@@ -143,7 +146,6 @@ jobs:
         displayName: "Restore Projects NuGets"
         inputs:
           command: restore
-          nugetConfigPath: ./nuget.config
           projects: |
             ${{parameters.projects_webApi}}
           verbosityRestore: Minimal
@@ -160,10 +162,8 @@ jobs:
             dotnet-ef
             --version 11.0.*
 
-      # there is a bug known EF Core/.NET 10 Linux regression: dotnet ef on Linux/macOS can create or resolve Windows-style paths incorrectly, 
-      # which then surfaces as MSB3552: Resource file "**/*.resx" cannot be found. 
-      # The EF Core team has this tracked as dotnet/efcore#37506, labeled a regression, affecting .NET 10, with milestone 10.0.4
-      # this is a workaround until the issue is fixed
+      # The startup project is built up front and the bundle uses --no-build. This originally worked around
+      # dotnet/efcore#37506 (EF Core 10 on Linux: MSB3552 "Resource file **/*.resx cannot be found").
       - task: DotNetCoreCLI@2
         displayName: Build startup project
         inputs:
