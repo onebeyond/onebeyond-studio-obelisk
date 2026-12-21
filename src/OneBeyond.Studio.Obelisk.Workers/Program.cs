@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Threading;
 using Autofac.Extensions.DependencyInjection;
 using Microsoft.Azure.Functions.Worker.Builder;
@@ -48,9 +49,14 @@ builder.Services.AddHandlebarsTemplateRenderer();
 
 if (builder.Environment.IsDevelopment())
 {
-    builder.Services.AddEmailSender(
-        builder.Configuration
-            .GetOptions<FolderEmailSender.Options.EmailSenderOptions>("EmailSender:Folder"));
+    var folderEmailSenderOptions = builder.Configuration
+        .GetOptions<FolderEmailSender.Options.EmailSenderOptions>("EmailSender:Folder");
+    // The folder email provider writes into this directory but does not create it.
+    if (!string.IsNullOrWhiteSpace(folderEmailSenderOptions.Folder))
+    {
+        Directory.CreateDirectory(folderEmailSenderOptions.Folder);
+    }
+    builder.Services.AddEmailSender(folderEmailSenderOptions);
 }
 else
 {

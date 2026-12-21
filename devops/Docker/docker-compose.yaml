@@ -21,7 +21,7 @@ services:
 
   func_app:
     depends_on:
-      - azure
+      - azurite
       - mssql
     container_name: wt_func_app
     image: dcslgswtcr.azurecr.io/workers
