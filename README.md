@@ -29,6 +29,17 @@ To run it, please install:
 3. and also make sure that Azure functions and toolsets are up to date. In Visual Studio `Tools`->`Options`-> `Azure Functions` <img width="767" height="181" alt="image" src="https://github.com/user-attachments/assets/82907921-91e9-4ddd-9e21-93f389f74a67" />
 
 
+#### Local secrets
+
+The application does not ship with any secret values, and it fails fast on startup if they are missing. Before the first run, set them with [user secrets](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets) from the `src/OneBeyond.Studio.Obelisk.WebApi` folder:
+
+```bash
+dotnet user-secrets set "Identities:Seeding:AdminPassword" "<your-dev-password>"
+dotnet user-secrets set "Jwt:Secret" "<at-least-32-random-bytes>"
+```
+
+The seeded administrator is `ObeliskAdmin` / the password you set above. Never commit these values to `appsettings*.json`.
+
 The default implementation of IEmailSender used in the application will store all generated e-mails in the following folder: `C:\inetpub\mailroot\Obelisk` (you can find the related code [here](https://github.com/onebeyond/onebeyond-studio-obelisk/blob/main/src/OneBeyond.Studio.Obelisk.WebApi/Program.cs#LL148C15-L148C15)). This folder can be configured in [`appsettings.json -> EmailSender -> Folder -> Folder` section](https://github.com/onebeyond/onebeyond-studio-obelisk/blob/main/src/OneBeyond.Studio.Obelisk.WebApi/appsettings.json#L33). Please create this folder manually if it does not exist. Note: this only applies to Windows.
 
 To run the solution in VS, select the AppHost as startup project and press run. Can also `dotnet run` in the AppHost project.
