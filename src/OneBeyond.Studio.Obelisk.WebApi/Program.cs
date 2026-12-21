@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using Asp.Versioning.ApiExplorer;
@@ -80,8 +81,13 @@ builder.Services.AddSignalR();
 
 if (builder.Environment.IsDevelopment())
 {
-    builder.Services.AddEmailSender(
-        builder.Configuration.GetOptions<EmailSenderOptions>("EmailSender:Folder"));
+    var folderEmailSenderOptions = builder.Configuration.GetOptions<EmailSenderOptions>("EmailSender:Folder");
+    // The folder email provider writes into this directory but does not create it.
+    if (!string.IsNullOrWhiteSpace(folderEmailSenderOptions.Folder))
+    {
+        Directory.CreateDirectory(folderEmailSenderOptions.Folder);
+    }
+    builder.Services.AddEmailSender(folderEmailSenderOptions);
 }
 else
 {
@@ -195,11 +201,21 @@ builder.Services.AddHostedService<DomainEventRelayJob>();
 builder.Services.AddEntityTypeProjections(typeof(AssemblyMark).Assembly);
 
 builder.Services.AddFileStorage(storageBuilder =>
-    _ = builder.Environment.IsDevelopment()
-        ? storageBuilder.UseFileSystem(
-            builder.Configuration.GetOptions<FileSystemFileStorageOptions>("FileStorage:FileSystem"))
-        : storageBuilder.UseAzureBlobs(
-            builder.Configuration.GetOptions<AzureBlobFileStorageOptions>("FileStorage:AzureBlobStorage")));
+{
+    if (builder.Environment.IsDevelopment())
+    {
+        var fileSystemOptions = builder.Configuration
+            .GetOptions<FileSystemFileStorageOptions>("FileStorage:FileSystem");
+        // The file system provider writes into this directory but does not create it.
+        Directory.CreateDirectory(fileSystemOptions.StorageRootPath);
+        _ = storageBuilder.UseFileSystem(fileSystemOptions);
+    }
+    else
+    {
+        _ = storageBuilder.UseAzureBlobs(
+            builder.Configuration.GetOptions<AzureBlobFileStorageOptions>("FileStorage:AzureBlobStorage"));
+    }
+});
 
 
 builder.Services

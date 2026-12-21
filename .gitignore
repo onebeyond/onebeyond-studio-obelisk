@@ -338,3 +338,6 @@ license-error-*.md
 .terraform/
 .terraform.lock.hcl
 *.tfplan
+
+# Local development data (folder e-mail sink and file storage)
+App_Data/

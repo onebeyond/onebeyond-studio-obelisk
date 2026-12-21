@@ -26,10 +26,18 @@ Also, Obelisk uses Aspire to run the solution, which consists of:
 To run it, please install:
 1. [Docker desktop](https://docs.docker.com/desktop/) (Aspire spins up a Docker container for the Azurite storage with a persistent backend)
 2. [Azure Functions Core Tools](https://learn.microsoft.com/en-us/azure/azure-functions/functions-run-local)
-3. and also make sure that Azure functions and toolsets are up to date. In Visual Studio `Tools`->`Options`-> `Azure Functions` <img width="767" height="181" alt="image" src="https://github.com/user-attachments/assets/82907921-91e9-4ddd-9e21-93f389f74a67" />
+3. [Aspire CLI](https://learn.microsoft.com/en-us/dotnet/aspire/cli/overview) - required by Aspire 17; without it the AppHost fails to build with `ASPIRE009`. Install with `dotnet tool install -g Aspire.Cli` and make sure `~/.dotnet/tools` is on your `PATH`.
+4. and also make sure that Azure functions and toolsets are up to date. In Visual Studio `Tools`->`Options`-> `Azure Functions` <img width="767" height="181" alt="image" src="https://github.com/user-attachments/assets/82907921-91e9-4ddd-9e21-93f389f74a67" />
 
 
-The default implementation of IEmailSender used in the application will store all generated e-mails in the following folder: `C:\inetpub\mailroot\Obelisk` (you can find the related code [here](https://github.com/onebeyond/onebeyond-studio-obelisk/blob/main/src/OneBeyond.Studio.Obelisk.WebApi/Program.cs#LL148C15-L148C15)). This folder can be configured in [`appsettings.json -> EmailSender -> Folder -> Folder` section](https://github.com/onebeyond/onebeyond-studio-obelisk/blob/main/src/OneBeyond.Studio.Obelisk.WebApi/appsettings.json#L33). Please create this folder manually if it does not exist. Note: this only applies to Windows.
+### Running on macOS and Linux
+
+The AppHost runs SQL Server, Azurite and both projects in containers or as local processes, so the solution starts the same way on Windows, macOS and Linux. Two platform notes:
+
+- **Apple Silicon:** the SQL Server image is published for `linux/amd64` only. Enable *Use Rosetta for x86_64/amd64 emulation* in Docker Desktop before the first run.
+- **Paths:** in Development the generated e-mails and uploaded files are written to `./App_Data/Emails` and `./App_Data/FileStorage` relative to the running project. These directories are created automatically; configure them under `EmailSender:Folder:Folder` and `FileStorage:FileSystem:StorageRootPath`.
+
+The database connection string is supplied by the AppHost, so no local SQL Server instance is needed. Do not set `Trusted_Connection=True`: Windows Integrated Authentication does not work on macOS or Linux.
 
 To run the solution in VS, select the AppHost as startup project and press run. Can also `dotnet run` in the AppHost project.
 
